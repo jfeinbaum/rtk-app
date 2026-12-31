@@ -6,6 +6,8 @@ import itertools
 
 from nicegui import ui
 
+
+
 LIMIT = 206
 
 
@@ -43,7 +45,6 @@ with ui.card().classes('w-96 text-sm'):
 
         record = ui.label(f"{data[current_id]['keyword']}")
         next_button = ui.button('Next', on_click=next_record)
-
 
 
     with ui.row().classes('iitems-center flex-nowrap w-full'):
