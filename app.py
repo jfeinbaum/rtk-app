@@ -1,63 +1,85 @@
 
 import csv
 import random
-import asyncio
 import itertools
+import logging
 
 from nicegui import ui
 
+logging.getLogger('nicegui').setLevel(logging.ERROR)
 
 
-LIMIT = 206
+LIMIT = 249
 
+class Game:
+    def __init__(self):
 
+        with open('data.csv', newline='', encoding='utf-8') as f:
+            self.data = {
+                row['id']: {
+                    'keyword': row['keyword'],
+                    'kanji': row['kanji']
+                }
+                for row in itertools.islice(csv.DictReader(f), LIMIT)
+            }
 
-with open('data.csv', newline='', encoding='utf-8') as f:
-    data = {
-        row['id']: {
-            'keyword': row['keyword'],
-            'kanji': row['kanji']
-        }
-        for row in itertools.islice(csv.DictReader(f), LIMIT)
-    }
+        self.next_kanji()
 
-current_id = random.choice(list(data.keys()))
-ui.dark_mode().enable()
-with ui.card().classes('w-96 text-sm'):
-    with ui.row().classes('items-center gap-30'):
+    def is_correct_answer(self, input_kanji):
+        return input_kanji == self.data[self.current_id]['kanji']
 
-        async def submit():
-            if answer.value == data[current_id]['kanji']:
-                result.set_text('Correct!')
-                await asyncio.sleep(0.2)
-                next_record()
-            else:
-                result.set_text(f"Incorrect: {data[current_id]['kanji']}")
+    def next_kanji(self):
+        self.current_id = random.choice(list(self.data.keys()))
+        self.current_keyword = self.data[self.current_id]['keyword']
+        self.current_kanji = self.data[self.current_id]['kanji']
 
         
-        async def next_record():
-            global current_id
-            current_id = random.choice(list(data.keys()))
-            record.set_text(f"{data[current_id]['keyword']}")
-            answer.set_value('')
-            result.set_text('')
+class GUI:
+    def __init__(self):
+        self.game = Game()
+        self.create_ui()
+
+    def create_ui(self):
+
+        ui.dark_mode().enable()
+
+        with ui.card().classes('w-96 text-sm'):
+
+            with ui.row().classes('items-center gap-30'):
+
             
+                self.keyword_label = ui.label(f"{self.game.current_keyword}")
+                self.next_button = ui.button('Next', on_click=self.next_clicked)
 
-        record = ui.label(f"{data[current_id]['keyword']}")
-        next_button = ui.button('Next', on_click=next_record)
+
+            with ui.row().classes('iitems-center flex-nowrap w-full'):
+                
+                self.kanji_input = ui.input('')
+                self.submit_button = ui.button('submit', on_click=self.submit_clicked)
+                self.result_label = ui.label()
+
+    def next_clicked(self):
+        self.game.next_kanji()
+        self.keyword_label.set_text(self.game.current_keyword)
+        self.kanji_input.set_value('')
+        self.result_label.set_text('')
+        self.next_button.on('click', js_handler=f'''
+                () => {{
+                    const el = getElement({self.kanji_input.id}).$refs.qRef.getNativeElement();
+                    el.focus();
+                }}
+            ''')
+
+    def submit_clicked(self):
+        if self.game.is_correct_answer(self.kanji_input.value):
+            self.result_label.set_text('Correct!')
+        else:
+            self.result_label.set_text(f'{self.game.current_kanji}')
 
 
-    with ui.row().classes('iitems-center flex-nowrap w-full'):
-        answer = ui.input('')
-        next_button.on('click', js_handler=f'''
-            () => {{
-                const el = getElement({answer.id}).$refs.qRef.getNativeElement();
-                el.focus();
-            }}
-        ''')
-
-        submit_button = ui.button('submit', on_click=submit)
-        result = ui.label()
+@ui.page('/')
+def home():
+    GUI()
 
 
 ui.run()
