@@ -56,7 +56,7 @@ with ui.card().classes('w-96 text-sm'):
             }}
         ''')
 
-        submit_button = ui.button('>', on_click=submit)
+        submit_button = ui.button('submit', on_click=submit)
         result = ui.label()
 
 
