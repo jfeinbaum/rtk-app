@@ -23,10 +23,16 @@ class Game:
                 for row in itertools.islice(csv.DictReader(f), START_ID - 1, END_ID)
             }
 
+        self.total = len(self.data)
+
         self.next_kanji()
+
 
     def is_correct_answer(self, input_kanji):
         return input_kanji == self.data[self.current_id]['kanji']
+
+    def remove_current(self):
+        self.data.pop(self.current_id)
 
     def next_kanji(self):
         self.current_id = random.choice(list(self.data.keys()))
@@ -48,8 +54,9 @@ class GUI:
             with ui.row().classes('items-center gap-30'):
 
             
-                self.keyword_label = ui.label(f"{self.game.current_keyword}")
+                self.keyword_label = ui.label(f"{self.game.current_keyword}").classes('w-12 shrink-0')
                 self.next_button = ui.button('Next', on_click=self.next_clicked)
+                
 
 
             with ui.row().classes('iitems-center flex-nowrap w-full'):
@@ -57,6 +64,7 @@ class GUI:
                 self.kanji_input = ui.input('')
                 self.submit_button = ui.button('submit', on_click=self.submit_clicked)
                 self.result_label = ui.label()
+            self.score_label = ui.label(f'(0/{self.game.total})')
 
     def next_clicked(self):
         self.game.next_kanji()
@@ -73,6 +81,9 @@ class GUI:
     def submit_clicked(self):
         if self.game.is_correct_answer(self.kanji_input.value):
             self.result_label.set_text('Correct!')
+            self.game.remove_current()
+            self.score_label.set_text(f'({self.game.total - len(self.game.data)}/{self.game.total})')
+
         else:
             self.result_label.set_text(f'{self.game.current_kanji}')
 
