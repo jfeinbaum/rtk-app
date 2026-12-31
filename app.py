@@ -9,7 +9,7 @@ from nicegui import ui
 logging.getLogger('nicegui').setLevel(logging.ERROR)
 
 
-START_ID, END_ID = 210, 249
+START_ID, END_ID = 1, 249
 
 class Game:
     def __init__(self):
