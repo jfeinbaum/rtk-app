@@ -9,7 +9,7 @@ from nicegui import ui
 logging.getLogger('nicegui').setLevel(logging.ERROR)
 
 
-LIMIT = 249
+START_ID, END_ID = 210, 249
 
 class Game:
     def __init__(self):
@@ -20,7 +20,7 @@ class Game:
                     'keyword': row['keyword'],
                     'kanji': row['kanji']
                 }
-                for row in itertools.islice(csv.DictReader(f), LIMIT)
+                for row in itertools.islice(csv.DictReader(f), START_ID - 1, END_ID)
             }
 
         self.next_kanji()
