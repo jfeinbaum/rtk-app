@@ -54,16 +54,16 @@ class GUI:
             with ui.row().classes('items-center gap-30'):
 
             
-                self.keyword_label = ui.label(f"{self.game.current_keyword}").classes('w-12 shrink-0')
+                self.keyword_label = ui.label(f"{self.game.current_keyword}").classes('w-12 shrink-0 text-2xl')
                 self.next_button = ui.button('Next', on_click=self.next_clicked)
                 
 
 
-            with ui.row().classes('iitems-center flex-nowrap w-full'):
+            with ui.row().classes('items-center gap-3'):
                 
-                self.kanji_input = ui.input('')
+                self.kanji_input = ui.input('').classes('w-36 shrink-0 text-3xl')
                 self.submit_button = ui.button('submit', on_click=self.submit_clicked)
-                self.result_label = ui.label()
+                self.result_label = ui.label().classes('text-2xl')
             self.score_label = ui.label(f'(0/{self.game.total})')
 
     def next_clicked(self):
@@ -93,4 +93,4 @@ def home():
     GUI()
 
 
-ui.run()
+ui.run(title='RTK Practice', favicon='character.png')
