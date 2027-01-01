@@ -68,6 +68,7 @@ class GUI:
 
     def next_clicked(self):
         self.game.next_kanji()
+        self.submit_button.enable()
         self.keyword_label.set_text(self.game.current_keyword)
         self.kanji_input.set_value('')
         self.result_label.set_text('')
